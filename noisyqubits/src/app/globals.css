@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+/*
+ * Theme is dark-editorial. Token names are kept from the light version
+ * (paper / ink) but their VALUES are inverted: `paper` is now the dark
+ * canvas, `ink` is the light foreground. Cobalt brightened for dark contrast.
+ */
+:root {
+  /* Canvas & surfaces (dark) */
+  --paper: #0c0c0c;
+  --paper-2: #151515;
+  --paper-3: #1e1e1e;
+
+  /* Foreground (light) */
+  --ink: #ededea;
+  --ink-soft: #c9c6bf;
+  --ink-muted: #8f8b82;
+  --ink-faint: #5f5c55;
+
+  /* Hairlines */
+  --rule: rgba(255, 255, 255, 0.1);
+  --rule-strong: rgba(255, 255, 255, 0.2);
+
+  /* Electric cobalt - the signal. Used sparingly. */
+  --cobalt: #4666ff;
+  --cobalt-deep: #3450e0;
+  --cobalt-tint: rgba(70, 102, 255, 0.1);
+
+  /* State (rare) */
+  --green: #46c98a;
+  --amber: #e0a94a;
+
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), ui-serif, Georgia, serif;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-paper-3: var(--paper-3);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-cobalt: var(--cobalt);
+  --color-cobalt-deep: var(--cobalt-deep);
+  --color-green: var(--green);
+  --color-amber: var(--amber);
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--cobalt);
+  color: #ffffff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 3px;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+}
+::-webkit-scrollbar-track {
+  background: var(--paper);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--paper-3);
+}
+
+.font-serif {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+}
+
+/* Editorial shell: ~80% of viewport on desktop, capped on ultrawide */
+.shell {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+@media (min-width: 1024px) {
+  .shell {
+    width: 80vw;
+    max-width: 1500px;
+    padding-inline: 0;
+  }
+}
+
+/* Paper grain - desaturated, screen-blended so it reads on dark */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+/* Link underline draw */
+.link-ink {
+  position: relative;
+  display: inline-block;
+}
+.link-ink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.link-ink:hover::after {
+  transform: scaleX(1);
+}
+
+/*
+ * Reveal mask for editorial headlines. Padding/negative-margin extends the
+ * clip box below the baseline so italic descenders (y, g, p) are never cut.
+ */
+.reveal-line {
+  overflow: hidden;
+  padding-bottom: 0.18em;
+  margin-bottom: -0.18em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
