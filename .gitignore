@@ -40,9 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# markdown / docs & notes (kept local, not deployed)
+# markdown / docs & notes (local only — not part of the site source)
 *.md
 docs/
-# ...but keep agent/project instruction files tracked
-!AGENTS.md
-!CLAUDE.md
