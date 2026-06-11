@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import QubitMark from "@/components/QubitMark";
+import Magnetic from "@/components/Magnetic";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -31,7 +33,25 @@ export default function Navbar() {
       end: "max",
       onUpdate: (self) => setIsScrolled(self.scroll() > 40),
     });
-    return () => st.kill();
+
+    let ctx: gsap.Context | undefined;
+    if (!prefersReducedMotion) {
+      ctx = gsap.context(() => {
+        gsap.from(".nav-item", {
+          opacity: 0,
+          y: -12,
+          duration: 0.7,
+          stagger: 0.06,
+          delay: 0.15,
+          ease: "power3.out",
+        });
+      }, navRef);
+    }
+
+    return () => {
+      st.kill();
+      ctx?.revert();
+    };
   }, [prefersReducedMotion]);
 
   return (
@@ -46,9 +66,10 @@ export default function Navbar() {
       <nav className="shell flex items-center justify-between py-5">
         <a
           href="#"
-          className="group flex items-center gap-2.5 text-ink"
+          className="nav-item group flex items-center gap-2.5 text-ink"
           aria-label="NoisyQubits home"
         >
+          <QubitMark className="text-ink-faint group-hover:text-ink h-4 w-6 transition-colors duration-300" />
           <span className="text-base font-semibold tracking-tight">
             Noisy<span className="font-serif italic text-cobalt">Qubits</span>
           </span>
@@ -57,7 +78,7 @@ export default function Navbar() {
         <div className="hidden items-center gap-9 md:flex">
           <ul className="flex items-center gap-8">
             {navLinks.map((link) => (
-              <li key={link.label}>
+              <li key={link.label} className="nav-item">
                 <a
                   href={link.href}
                   target={link.external ? "_blank" : undefined}
@@ -69,12 +90,16 @@ export default function Navbar() {
               </li>
             ))}
           </ul>
-          <a
-            href="#join"
-            className="rounded-full bg-ink px-5 py-2 text-sm font-medium text-paper transition-colors duration-300 hover:bg-cobalt"
-          >
-            Join the noise
-          </a>
+          <div className="nav-item">
+            <Magnetic strength={0.2}>
+              <a
+                href="#join"
+                className="inline-block rounded-full bg-ink px-5 py-2 text-sm font-medium text-paper transition-colors duration-300 hover:bg-cobalt hover:text-white"
+              >
+                Join the noise
+              </a>
+            </Magnetic>
+          </div>
         </div>
 
         <button

@@ -60,11 +60,40 @@ export default function BentoWave({ className = "" }: { className?: string }) {
     canvas.addEventListener("mousemove", onMove);
     canvas.addEventListener("mouseleave", onLeave);
 
+    // typing "noise" anywhere blasts the line with static
+    const onScatter = () => {
+      const maxD = h() * 0.42;
+      for (let i = 1; i < N - 1; i++) {
+        u[i] += (Math.random() - 0.5) * maxD * 1.6;
+      }
+    };
+    window.addEventListener("nq-scatter", onScatter);
+
+    // scroll velocity feeds the wave: fast scrolling agitates it,
+    // stopping lets it settle - the whole page is one signal system
+    let lastScroll = window.scrollY;
+    let energy = 0;
+
     const draw = () => {
       const width = w();
       const height = h();
       const mid = height / 2;
       const maxD = height * 0.42;
+
+      // measure scroll velocity, smooth it into an energy level
+      const dScroll = window.scrollY - lastScroll;
+      lastScroll = window.scrollY;
+      const target = Math.min(1, Math.abs(dScroll) / 55);
+      energy += (target - energy) * 0.06;
+
+      // agitation: scroll energy kicks random points off the line
+      if (energy > 0.06) {
+        const kicks = 1 + Math.floor(energy * 3);
+        for (let k = 0; k < kicks; k++) {
+          const i = 1 + Math.floor(Math.random() * (N - 2));
+          u[i] += (Math.random() - 0.5) * maxD * energy * 0.55;
+        }
+      }
 
       // wave-equation step
       for (let i = 1; i < N - 1; i++) {
@@ -89,8 +118,8 @@ export default function BentoWave({ className = "" }: { className?: string }) {
 
       ctx.clearRect(0, 0, width, height);
 
-      // calm baseline signal + displacement
-      const baseAmp = height * 0.05;
+      // calm baseline signal + displacement; baseline swells with energy
+      const baseAmp = height * 0.05 * (1 + energy * 1.6);
       ctx.strokeStyle = "#4666ff";
       ctx.lineWidth = 1.5;
       ctx.lineJoin = "round";
@@ -130,6 +159,7 @@ export default function BentoWave({ className = "" }: { className?: string }) {
       cancelAnimationFrame(raf);
       canvas.removeEventListener("mousemove", onMove);
       canvas.removeEventListener("mouseleave", onLeave);
+      window.removeEventListener("nq-scatter", onScatter);
       window.removeEventListener("resize", onResize);
     };
   }, [prefersReducedMotion]);

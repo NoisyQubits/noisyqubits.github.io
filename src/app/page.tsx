@@ -7,13 +7,18 @@ import People from "@/sections/People";
 import OpenSource from "@/sections/OpenSource";
 import JoinTheNoise from "@/sections/JoinTheNoise";
 import Footer from "@/sections/Footer";
-import SignalSpine from "@/components/SignalSpine";
+import NoiseField from "@/components/NoiseField";
+import NoiseTicker from "@/components/NoiseTicker";
+import Veil from "@/components/Veil";
+import ScatterEgg from "@/components/ScatterEgg";
 
 export default function Home() {
   return (
     <>
       <div className="grain" />
-      <SignalSpine />
+      <NoiseField />
+      <Veil />
+      <ScatterEgg />
       <Navbar />
       <main className="relative z-10">
         <Hero />
@@ -21,6 +26,7 @@ export default function Home() {
         <Exploring />
         <SignalBand />
         <People />
+        <NoiseTicker />
         <OpenSource />
         <JoinTheNoise />
       </main>

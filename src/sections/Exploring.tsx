@@ -3,29 +3,41 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import Eyebrow from "@/components/Eyebrow";
+import TickRule from "@/components/TickRule";
+import FieldIcon, { type FieldIconName } from "@/components/FieldIcon";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin);
 
-const areas = [
+const areas: {
+  n: string;
+  icon: FieldIconName;
+  title: string;
+  desc: string;
+}[] = [
   {
     n: "01",
+    icon: "ai",
     title: "Artificial Intelligence",
     desc: "Understanding how machines learn, reason, and assist.",
   },
   {
     n: "02",
+    icon: "quantum",
     title: "Quantum Computing",
     desc: "Exploring computation beyond classical systems.",
   },
   {
     n: "03",
+    icon: "systems",
     title: "Systems Engineering",
     desc: "Building reliable software from the ground up.",
   },
   {
     n: "04",
+    icon: "oss",
     title: "Open Source",
     desc: "Sharing knowledge through code, collaboration, and transparency.",
   },
@@ -37,59 +49,220 @@ export default function Exploring() {
 
   useEffect(() => {
     if (prefersReducedMotion) return;
-    const ctx = gsap.context(() => {
-      gsap.from(".explore-row", {
-        opacity: 0,
-        y: 24,
-        duration: 0.7,
-        stagger: 0.1,
-        ease: "power3.out",
-        scrollTrigger: { trigger: ".explore-list", start: "top 78%" },
-      });
-    }, rootRef);
-    return () => ctx.revert();
+
+    const mm = gsap.matchMedia();
+
+    // ---- desktop: pinned chapter, scroll scrubs through the four fields ----
+    mm.add("(min-width: 1024px)", () => {
+      const ctx = gsap.context(() => {
+        const titles = gsap.utils.toArray<HTMLElement>(".exp-title");
+        const nums = gsap.utils.toArray<HTMLElement>(".exp-num");
+        const descs = gsap.utils.toArray<HTMLElement>(".exp-desc");
+        const icons = gsap.utils.toArray<HTMLElement>(".exp-icon");
+        let active = -1;
+
+        const setActive = (i: number) => {
+          if (i === active) return;
+          active = i;
+          titles.forEach((el, j) => {
+            gsap.to(el, {
+              color: j === i ? "var(--ink)" : "var(--ink-faint)",
+              x: j === i ? 12 : 0,
+              duration: 0.5,
+              ease: "power3.out",
+            });
+          });
+          nums.forEach((el, j) => {
+            gsap.to(el, {
+              color: j === i ? "var(--cobalt)" : "var(--ink-faint)",
+              duration: 0.5,
+              ease: "power3.out",
+            });
+          });
+          descs.forEach((el, j) => {
+            gsap.to(el, {
+              opacity: j === i ? 1 : 0,
+              y: j === i ? 0 : 14,
+              duration: 0.5,
+              ease: "power3.out",
+            });
+          });
+          icons.forEach((el, j) => {
+            if (j === i) {
+              gsap.set(el, { opacity: 1 });
+              gsap.fromTo(
+                el.querySelectorAll(".fi-draw"),
+                { drawSVG: "0%" },
+                {
+                  drawSVG: "100%",
+                  duration: 0.9,
+                  stagger: 0.08,
+                  ease: "power2.out",
+                },
+              );
+            } else {
+              gsap.to(el, { opacity: 0, duration: 0.3, ease: "power2.out" });
+            }
+          });
+        };
+
+        // initial paint, then hand control to the scrub
+        setActive(0);
+
+        ScrollTrigger.create({
+          trigger: ".exp-stage",
+          start: "top top",
+          end: "+=260%",
+          pin: true,
+          onUpdate: (self) => {
+            const i = Math.min(
+              areas.length - 1,
+              Math.floor(self.progress * areas.length),
+            );
+            setActive(i);
+            const bar = document.querySelector<HTMLElement>(".exp-progress");
+            if (bar) bar.style.height = `${self.progress * 100}%`;
+          },
+        });
+
+        gsap.from(".exp-head", {
+          opacity: 0,
+          y: 20,
+          duration: 0.8,
+          stagger: 0.08,
+          ease: "power3.out",
+          scrollTrigger: { trigger: ".exp-stage", start: "top 60%" },
+        });
+      }, rootRef);
+      return () => ctx.revert();
+    });
+
+    // ---- mobile: plain editorial list ----
+    mm.add("(max-width: 1023px)", () => {
+      const ctx = gsap.context(() => {
+        gsap.utils.toArray<HTMLElement>(".exp-row-m").forEach((row) => {
+          const tl = gsap.timeline({
+            defaults: { ease: "power3.out" },
+            scrollTrigger: { trigger: row, start: "top 88%" },
+          });
+          tl.from(row, { opacity: 0, y: 22, duration: 0.7 }).from(
+            row.querySelectorAll(".fi-draw"),
+            { drawSVG: "0%", duration: 0.7, stagger: 0.06, ease: "power2.out" },
+            0.15,
+          );
+        });
+      }, rootRef);
+      return () => ctx.revert();
+    });
+
+    return () => mm.revert();
   }, [prefersReducedMotion]);
 
   return (
-    <section ref={rootRef} id="exploring" className="shell py-28 lg:py-40">
-      <div className="border-rule flex items-baseline justify-between border-b pb-6">
-        <Eyebrow>Exploring</Eyebrow>
-        <span className="text-ink-faint font-serif text-sm italic">02</span>
-      </div>
+    <section ref={rootRef} id="exploring">
+      {/* ================= desktop: pinned chapter ================= */}
+      <div className="exp-stage hidden min-h-screen flex-col justify-center lg:flex">
+        <div className="shell">
+          <div className="flex items-baseline justify-between pb-4">
+            <div className="exp-head">
+              <Eyebrow>Exploring</Eyebrow>
+            </div>
+            <span className="exp-head text-ink-faint font-mono text-[10px] tracking-[0.2em]">
+              FIG. 02 — FIELDS OF STUDY
+            </span>
+          </div>
+          <TickRule className="exp-head" />
 
-      <p className="text-ink-soft mt-10 max-w-2xl font-serif text-2xl leading-snug lg:text-3xl">
-        A few directions we&apos;re following - presented as questions, not
-        claims of expertise.
-      </p>
-
-      <ul className="explore-list mt-14">
-        {areas.map((a) => (
-          <li
-            key={a.title}
-            className="explore-row group border-rule border-t last:border-b"
-          >
-            <div className="grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-2 py-8 transition-all duration-500 group-hover:px-2 md:grid-cols-[4rem_1fr_auto] md:py-10">
-              <span className="text-ink-faint group-hover:text-cobalt font-sans text-sm tabular-nums transition-colors duration-300">
-                {a.n}
-              </span>
-              <div className="md:flex md:items-baseline md:gap-10">
-                <h3 className="text-ink font-serif text-3xl font-medium tracking-tight transition-transform duration-500 group-hover:translate-x-1 md:w-80 md:shrink-0 lg:text-4xl">
-                  {a.title}
-                </h3>
-                <p className="text-ink-muted mt-2 max-w-md font-sans md:mt-0">
-                  {a.desc}
-                </p>
+          <div className="mt-16 grid grid-cols-12 items-center gap-10">
+            {/* scrub progress rail */}
+            <div className="relative col-span-7">
+              <div className="bg-rule absolute top-2 bottom-2 -left-6 w-px">
+                <div
+                  className="exp-progress bg-cobalt absolute top-0 left-0 w-px"
+                  style={{ height: "0%" }}
+                />
               </div>
-              <span
-                aria-hidden="true"
-                className="text-ink-faint group-hover:text-cobalt col-start-2 mt-3 opacity-0 transition-all duration-500 group-hover:translate-x-1 group-hover:opacity-100 md:col-start-3 md:mt-0 md:self-center"
-              >
-                →
+
+              <ul className="space-y-7">
+                {areas.map((a, i) => (
+                  <li key={a.title} className="flex items-baseline gap-6">
+                    <span
+                      className={`exp-num font-mono text-sm tabular-nums ${
+                        i === 0 ? "text-cobalt" : "text-ink-faint"
+                      }`}
+                    >
+                      {a.n}
+                    </span>
+                    <h3
+                      className={`exp-title font-serif text-[clamp(2.2rem,4.2vw,3.6rem)] leading-[1.05] font-medium tracking-tight ${
+                        i === 0 ? "text-ink" : "text-ink-faint"
+                      }`}
+                    >
+                      {a.title}
+                    </h3>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* active field: icon traces itself, description crossfades */}
+            <div className="col-span-4 col-start-9">
+              <div className="relative h-28 w-28">
+                {areas.map((a, i) => (
+                  <FieldIcon
+                    key={a.icon}
+                    name={a.icon}
+                    className={`exp-icon text-ink-soft absolute inset-0 h-full w-full ${
+                      i === 0 ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+                ))}
+              </div>
+              <div className="relative mt-8 h-28">
+                {areas.map((a, i) => (
+                  <p
+                    key={a.title}
+                    className={`exp-desc text-ink-muted absolute inset-x-0 top-0 max-w-sm font-sans text-lg leading-relaxed ${
+                      i === 0 ? "opacity-100" : "opacity-0"
+                    }`}
+                  >
+                    {a.desc}
+                  </p>
+                ))}
+              </div>
+              <span className="text-ink-faint font-mono text-[10px] tracking-[0.2em]">
+                SCROLL TO TUNE
               </span>
             </div>
-          </li>
-        ))}
-      </ul>
+          </div>
+        </div>
+      </div>
+
+      {/* ================= mobile: editorial list ================= */}
+      <div className="shell py-28 lg:hidden">
+        <div className="flex items-baseline justify-between pb-4">
+          <Eyebrow>Exploring</Eyebrow>
+          <span className="text-ink-faint font-mono text-[10px] tracking-[0.2em]">
+            FIG. 02
+          </span>
+        </div>
+        <TickRule />
+
+        <ul className="mt-12 space-y-12">
+          {areas.map((a) => (
+            <li key={a.title} className="exp-row-m">
+              <div className="flex items-center gap-4">
+                <FieldIcon name={a.icon} className="text-ink-faint h-7 w-7" />
+                <span className="text-ink-faint font-mono text-sm">{a.n}</span>
+              </div>
+              <h3 className="text-ink mt-3 font-serif text-3xl font-medium tracking-tight">
+                {a.title}
+              </h3>
+              <p className="text-ink-muted mt-2 max-w-md font-sans">{a.desc}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

@@ -6,13 +6,28 @@ import { SplitText } from "gsap/SplitText";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import CoalesceWordmark from "@/components/CoalesceWordmark";
 import Eyebrow from "@/components/Eyebrow";
+import Magnetic from "@/components/Magnetic";
+import ProbeOverlay from "@/components/ProbeOverlay";
+import { padSplitMasks } from "@/lib/utils";
 
 gsap.registerPlugin(SplitText);
 
 export default function Hero() {
   const rootRef = useRef<HTMLElement>(null);
   const taglineRef = useRef<HTMLParagraphElement>(null);
+  const readoutRef = useRef<HTMLSpanElement>(null);
   const prefersReducedMotion = useReducedMotion();
+
+  const onCoalesce = (v: number) => {
+    const el = readoutRef.current;
+    if (!el) return;
+    if (v >= 1) {
+      el.textContent = "SIGNAL LOCKED";
+      gsap.to(el, { opacity: 0, duration: 1.2, delay: 1.6, ease: "power2.out" });
+    } else {
+      el.textContent = `COALESCING ${String(Math.round(v * 100)).padStart(3, "0")}%`;
+    }
+  };
 
   useEffect(() => {
     if (prefersReducedMotion) return;
@@ -25,6 +40,7 @@ export default function Hero() {
           mask: "lines",
           linesClass: "split-line",
         });
+        padSplitMasks(split);
         const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
         tl.from(".hero-eyebrow", { opacity: 0, y: 14, duration: 0.6 }, 0.2)
           .from(
@@ -67,9 +83,33 @@ export default function Hero() {
           <Eyebrow>Student-led open-source collective</Eyebrow>
         </div>
 
-        {/* The name, assembling from noise */}
-        <div className="mt-10 h-[40vh] w-full sm:h-[44vh] lg:h-[46vh]">
-          <CoalesceWordmark />
+        {/* The name, assembling from noise, framed like a specimen */}
+        <div className="relative mt-10 h-[40vh] w-full sm:h-[44vh] lg:h-[46vh]">
+          <span
+            aria-hidden="true"
+            className="border-rule-strong absolute top-0 left-0 h-3 w-3 border-t border-l"
+          />
+          <span
+            aria-hidden="true"
+            className="border-rule-strong absolute top-0 right-0 h-3 w-3 border-t border-r"
+          />
+          <span
+            aria-hidden="true"
+            className="border-rule-strong absolute bottom-0 left-0 h-3 w-3 border-b border-l"
+          />
+          <span
+            aria-hidden="true"
+            className="border-rule-strong absolute right-0 bottom-0 h-3 w-3 border-r border-b"
+          />
+          <CoalesceWordmark onProgress={onCoalesce} />
+          <ProbeOverlay />
+          <span
+            ref={readoutRef}
+            aria-hidden="true"
+            className="text-ink-faint absolute right-3 bottom-2 font-mono text-[10px] tracking-[0.2em] tabular-nums"
+          >
+            COALESCING 000%
+          </span>
         </div>
 
         <p
@@ -87,12 +127,14 @@ export default function Hero() {
         </p>
 
         <div className="hero-cta mt-9 flex flex-wrap items-center justify-center gap-5">
-          <a
-            href="#exploring"
-            className="bg-ink text-paper hover:bg-cobalt rounded-full px-6 py-3 text-sm font-medium transition-colors duration-300 hover:text-white"
-          >
-            Explore the work
-          </a>
+          <Magnetic>
+            <a
+              href="#exploring"
+              className="bg-ink text-paper hover:bg-cobalt inline-block rounded-full px-6 py-3 text-sm font-medium transition-colors duration-300 hover:text-white"
+            >
+              Explore the work
+            </a>
+          </Magnetic>
           <a
             href="https://github.com/NoisyQubits"
             target="_blank"

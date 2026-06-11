@@ -109,10 +109,36 @@ body {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.05;
+  opacity: 0.08;
   mix-blend-mode: screen;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 200px 200px;
+  animation: grain-jitter 1.1s steps(6) infinite;
+}
+
+/* live film grain: the tile jumps between offsets like analog static */
+@keyframes grain-jitter {
+  0% {
+    background-position: 0 0;
+  }
+  17% {
+    background-position: -34px 58px;
+  }
+  34% {
+    background-position: 71px -19px;
+  }
+  51% {
+    background-position: -52px -71px;
+  }
+  68% {
+    background-position: 23px 89px;
+  }
+  85% {
+    background-position: -88px 12px;
+  }
+  100% {
+    background-position: 47px -47px;
+  }
 }
 
 /* Link underline draw */

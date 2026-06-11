@@ -11,6 +11,8 @@ interface P {
   sy: number;
   x: number;
   y: number;
+  vx: number;
+  vy: number;
   size: number;
   alpha: number;
   cobalt: boolean;
@@ -22,10 +24,19 @@ interface P {
 const smooth = (p: number) => p * p * (3 - 2 * p);
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
-export default function CoalesceWordmark() {
+export default function CoalesceWordmark({
+  onProgress,
+}: {
+  onProgress?: (v: number) => void;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mouse = useRef({ x: -9999, y: -9999, active: 0 });
+  const onProgressRef = useRef(onProgress);
   const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    onProgressRef.current = onProgress;
+  }, [onProgress]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -95,6 +106,8 @@ export default function CoalesceWordmark() {
               sy: Math.random() * height,
               x: prefersReducedMotion ? x : Math.random() * width,
               y: prefersReducedMotion ? y : Math.random() * height,
+              vx: 0,
+              vy: 0,
               size: 0.7 + Math.random() * 0.85,
               alpha: 0.45 + Math.random() * 0.5,
               cobalt,
@@ -117,6 +130,30 @@ export default function CoalesceWordmark() {
     const onLeave = () => (mouse.current.active = 0);
     canvas.addEventListener("mousemove", onMove);
     canvas.addEventListener("mouseleave", onLeave);
+
+    // burst: shove particles away from a point; the formation force pulls
+    // them home again. Click = local pop, scatter event = full blast.
+    const burst = (cx: number, cy: number, radius: number, power: number) => {
+      if (prefersReducedMotion) return;
+      for (const p of particles) {
+        const dx = p.x - cx;
+        const dy = p.y - cy;
+        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        if (dist < radius) {
+          const f = (1 - dist / radius) * power;
+          p.vx += (dx / dist) * f + (Math.random() - 0.5) * 3;
+          p.vy += (dy / dist) * f + (Math.random() - 0.5) * 3;
+        }
+      }
+    };
+
+    const onClick = (e: MouseEvent) => {
+      const r = canvas.getBoundingClientRect();
+      burst(e.clientX - r.left, e.clientY - r.top, 240, 24);
+    };
+    const onScatter = () => burst(w() / 2, h() / 2, Math.max(w(), h()), 18);
+    canvas.addEventListener("click", onClick);
+    window.addEventListener("nq-scatter", onScatter);
 
     const color = (p: P, a: number) => {
       if (p.cobalt) return `rgba(${p.light ? "157,176,255" : "70,102,255"},${a})`;
@@ -176,8 +213,10 @@ export default function CoalesceWordmark() {
           }
         }
 
-        p.x += (tx - p.x) * 0.16;
-        p.y += (ty - p.y) * 0.16;
+        p.x += (tx - p.x) * 0.16 + p.vx;
+        p.y += (ty - p.y) * 0.16 + p.vy;
+        p.vx *= 0.86;
+        p.vy *= 0.86;
 
         const a = p.alpha * (0.18 + 0.82 * ai);
         ctx.fillStyle = color(p, a);
@@ -205,9 +244,12 @@ export default function CoalesceWordmark() {
             delay: 0.3,
             onUpdate() {
               intro = (this.targets()[0] as { v: number }).v;
+              onProgressRef.current?.(intro);
             },
           }
         );
+      } else {
+        onProgressRef.current?.(1);
       }
       draw();
     };
@@ -224,11 +266,17 @@ export default function CoalesceWordmark() {
       cancelAnimationFrame(raf);
       canvas.removeEventListener("mousemove", onMove);
       canvas.removeEventListener("mouseleave", onLeave);
+      canvas.removeEventListener("click", onClick);
+      window.removeEventListener("nq-scatter", onScatter);
       window.removeEventListener("resize", onResize);
     };
   }, [prefersReducedMotion]);
 
   return (
-    <canvas ref={canvasRef} aria-hidden="true" className="block h-full w-full" />
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="block h-full w-full cursor-crosshair"
+    />
   );
 }
