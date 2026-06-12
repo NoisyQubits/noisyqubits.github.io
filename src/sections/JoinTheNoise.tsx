@@ -58,14 +58,43 @@ export default function JoinTheNoise() {
   }, [prefersReducedMotion]);
 
   return (
-    <section
-      ref={rootRef}
-      id="join"
-      className="shell py-32 text-center lg:py-48"
-    >
-      <div className="join-eyebrow flex justify-center">
-        <Eyebrow>Join the noise</Eyebrow>
-      </div>
+    <section ref={rootRef} id="join" className="shell py-20 lg:py-28">
+      {/* rounded gradient card, sarvam-style */}
+      <div className="border-rule relative overflow-hidden rounded-[2.5rem] border px-6 py-24 text-center lg:rounded-[3rem] lg:py-36">
+        {/* gradient wash */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(90% 80% at 50% 115%, rgba(70,102,255,0.28) 0%, rgba(70,102,255,0.1) 45%, transparent 75%)",
+          }}
+        />
+        {/* concentric arcs radiating from the top edge */}
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          preserveAspectRatio="xMidYMin slice"
+          viewBox="0 0 1200 700"
+          fill="none"
+        >
+          {[120, 220, 320, 420, 520, 620, 720].map((r) => (
+            <circle
+              key={r}
+              cx="600"
+              cy="0"
+              r={r}
+              stroke="rgba(255,255,255,0.05)"
+              strokeWidth="1"
+            />
+          ))}
+          <circle cx="600" cy="0" r="14" fill="rgba(70,102,255,0.5)" />
+        </svg>
+
+        <div className="relative">
+          <div className="join-eyebrow flex justify-center">
+            <Eyebrow>Join the noise</Eyebrow>
+          </div>
 
       <h2
         ref={headRef}
@@ -79,25 +108,27 @@ export default function JoinTheNoise() {
         is open.
       </p>
 
-      <div className="join-reveal mt-12 flex flex-wrap items-center justify-center gap-4">
-        <Magnetic>
-          <a
-            href="https://github.com/NoisyQubits"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-ink text-paper hover:bg-cobalt inline-block rounded-full px-8 py-4 text-sm font-medium transition-colors duration-300 hover:text-white"
-          >
-            Join the noise
-          </a>
-        </Magnetic>
-        <a
-          href="https://github.com/NoisyQubits"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="link-ink text-ink text-sm font-medium"
-        >
-          View GitHub
-        </a>
+          <div className="join-reveal mt-12 flex flex-wrap items-center justify-center gap-4">
+            <Magnetic>
+              <a
+                href="https://github.com/NoisyQubits"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-ink text-paper hover:bg-cobalt inline-block rounded-full px-8 py-4 text-sm font-medium transition-colors duration-300 hover:text-white"
+              >
+                Join the noise
+              </a>
+            </Magnetic>
+            <a
+              href="https://github.com/NoisyQubits"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-ink text-ink text-sm font-medium"
+            >
+              View GitHub
+            </a>
+          </div>
+        </div>
       </div>
     </section>
   );

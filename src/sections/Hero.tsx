@@ -3,20 +3,36 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
+import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import CoalesceWordmark from "@/components/CoalesceWordmark";
 import Eyebrow from "@/components/Eyebrow";
 import Magnetic from "@/components/Magnetic";
-import ProbeOverlay from "@/components/ProbeOverlay";
 import { padSplitMasks } from "@/lib/utils";
 
-gsap.registerPlugin(SplitText);
+gsap.registerPlugin(SplitText, ScrambleTextPlugin);
 
 export default function Hero() {
   const rootRef = useRef<HTMLElement>(null);
   const taglineRef = useRef<HTMLParagraphElement>(null);
   const readoutRef = useRef<HTMLSpanElement>(null);
+  const clockRef = useRef<HTMLSpanElement>(null);
   const prefersReducedMotion = useReducedMotion();
+
+  // live UTC clock in the specimen frame - filled client-side only so the
+  // statically exported markup stays stable
+  useEffect(() => {
+    const tick = () => {
+      const el = clockRef.current;
+      if (!el) return;
+      const d = new Date();
+      const pad = (n: number) => String(n).padStart(2, "0");
+      el.textContent = `RUN 001 · UTC ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+    };
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const onCoalesce = (v: number) => {
     const el = readoutRef.current;
@@ -41,8 +57,26 @@ export default function Hero() {
           linesClass: "split-line",
         });
         padSplitMasks(split);
+        const eyebrowTarget =
+          rootRef.current?.querySelector<HTMLElement>("[data-scramble]");
         const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
-        tl.from(".hero-eyebrow", { opacity: 0, y: 14, duration: 0.6 }, 0.2)
+        tl.from(".hero-eyebrow", { opacity: 0, y: 14, duration: 0.6 }, 0.2);
+        if (eyebrowTarget) {
+          tl.to(
+            eyebrowTarget,
+            {
+              duration: 1.2,
+              scrambleText: {
+                text: eyebrowTarget.textContent ?? "",
+                chars: "upperCase",
+                speed: 0.5,
+              },
+              ease: "none",
+            },
+            0.25,
+          );
+        }
+        tl
           .from(
             split.lines,
             { yPercent: 120, duration: 0.9, stagger: 0.1 },
@@ -102,7 +136,13 @@ export default function Hero() {
             className="border-rule-strong absolute right-0 bottom-0 h-3 w-3 border-r border-b"
           />
           <CoalesceWordmark onProgress={onCoalesce} />
-          <ProbeOverlay />
+          <span
+            ref={clockRef}
+            aria-hidden="true"
+            className="text-ink-faint absolute top-2 left-3 font-mono text-[10px] tracking-[0.2em] tabular-nums"
+          >
+            RUN 001 · UTC --:--:--
+          </span>
           <span
             ref={readoutRef}
             aria-hidden="true"
@@ -146,13 +186,6 @@ export default function Hero() {
         </div>
       </div>
 
-      <div
-        aria-hidden="true"
-        className="text-ink-faint pointer-events-none absolute bottom-7 left-1/2 hidden -translate-x-1/2 items-center gap-2 font-sans text-[0.68rem] tracking-[0.18em] uppercase lg:flex"
-      >
-        <span className="bg-cobalt h-1 w-1 animate-pulse rounded-full" />
-        move across the name
-      </div>
     </section>
   );
 }

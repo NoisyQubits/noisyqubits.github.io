@@ -96,7 +96,7 @@ export default async function People() {
         <div className="flex items-baseline justify-between pb-4">
           <Eyebrow>The collective</Eyebrow>
           <span className="text-ink-faint font-mono text-[10px] tracking-[0.2em]">
-            FIG. 03 — PROOF OF LIFE
+            FIG. 04 — PROOF OF LIFE
           </span>
         </div>
         <TickRule />

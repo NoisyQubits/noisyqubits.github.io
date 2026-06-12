@@ -1,6 +1,5 @@
 import Eyebrow from "@/components/Eyebrow";
 import BentoWave from "@/components/BentoWave";
-import ProbeOverlay from "@/components/ProbeOverlay";
 import Reveal from "@/components/Reveal";
 
 /**
@@ -17,7 +16,6 @@ export default function SignalBand() {
         </p>
         <div className="relative mt-2 h-28 w-full max-w-3xl sm:h-32">
           <BentoWave className="h-full w-full" />
-          <ProbeOverlay />
         </div>
         <span className="text-ink-faint font-sans text-[0.7rem] tracking-[0.18em] uppercase">
           drag across to disturb the signal

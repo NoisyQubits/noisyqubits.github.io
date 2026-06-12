@@ -59,11 +59,22 @@ export default function Exploring() {
         const nums = gsap.utils.toArray<HTMLElement>(".exp-num");
         const descs = gsap.utils.toArray<HTMLElement>(".exp-desc");
         const icons = gsap.utils.toArray<HTMLElement>(".exp-icon");
+        const ghosts = gsap.utils.toArray<HTMLElement>(".exp-ghost");
+        const counter = document.querySelector<HTMLElement>(".exp-count");
         let active = -1;
 
         const setActive = (i: number) => {
           if (i === active) return;
           active = i;
+          if (counter) counter.textContent = `FIELD 0${i + 1} / 04`;
+          ghosts.forEach((el, j) => {
+            gsap.to(el, {
+              opacity: j === i ? 0.05 : 0,
+              y: j === i ? 0 : 24,
+              duration: 0.6,
+              ease: "power3.out",
+            });
+          });
           titles.forEach((el, j) => {
             gsap.to(el, {
               color: j === i ? "var(--ink)" : "var(--ink-faint)",
@@ -183,9 +194,14 @@ export default function Exploring() {
                 />
               </div>
 
-              <ul className="space-y-7">
+              <ul>
                 {areas.map((a, i) => (
-                  <li key={a.title} className="flex items-baseline gap-6">
+                  <li
+                    key={a.title}
+                    className={`flex items-baseline gap-6 py-6 ${
+                      i < areas.length - 1 ? "border-rule border-b" : ""
+                    }`}
+                  >
                     <span
                       className={`exp-num font-mono text-sm tabular-nums ${
                         i === 0 ? "text-cobalt" : "text-ink-faint"
@@ -205,9 +221,25 @@ export default function Exploring() {
               </ul>
             </div>
 
-            {/* active field: icon traces itself, description crossfades */}
-            <div className="col-span-4 col-start-9">
-              <div className="relative h-28 w-28">
+            {/* active field: ghost numeral, traced icon, crossfading description */}
+            <div className="relative col-span-4 col-start-9">
+              {/* giant ghost numeral behind the panel */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-28 right-0 select-none"
+              >
+                {areas.map((a, i) => (
+                  <span
+                    key={a.n}
+                    className="exp-ghost text-ink absolute top-0 right-0 font-serif text-[11rem] leading-none font-semibold"
+                    style={{ opacity: i === 0 ? 0.05 : 0 }}
+                  >
+                    {a.n}
+                  </span>
+                ))}
+              </div>
+
+              <div className="relative h-32 w-32">
                 {areas.map((a, i) => (
                   <FieldIcon
                     key={a.icon}
@@ -230,9 +262,11 @@ export default function Exploring() {
                   </p>
                 ))}
               </div>
-              <span className="text-ink-faint font-mono text-[10px] tracking-[0.2em]">
-                SCROLL TO TUNE
-              </span>
+              <div className="text-ink-faint flex items-center gap-4 font-mono text-[10px] tracking-[0.2em]">
+                <span className="exp-count text-cobalt">FIELD 01 / 04</span>
+                <span>·</span>
+                <span>SCROLL TO TUNE</span>
+              </div>
             </div>
           </div>
         </div>

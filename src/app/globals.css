@@ -83,6 +83,9 @@ body {
 ::-webkit-scrollbar-thumb {
   background: var(--paper-3);
 }
+::-webkit-scrollbar-thumb:hover {
+  background: var(--cobalt-deep);
+}
 
 .font-serif {
   font-family: var(--font-serif);
@@ -170,6 +173,62 @@ body {
   overflow: hidden;
   padding-bottom: 0.18em;
   margin-bottom: -0.18em;
+}
+
+/* Custom probe cursor: hide the native cursor only while ours is mounted */
+@media (pointer: fine) and (min-width: 1024px) {
+  body.nq-cursor,
+  body.nq-cursor * {
+    cursor: none !important;
+  }
+}
+
+/* trailing ring of the probe cursor */
+.nq-cursor-ring {
+  position: relative;
+  border: 1px solid var(--ink-soft);
+  border-radius: 9999px;
+  opacity: 0.55;
+}
+.nq-cursor-line {
+  position: absolute;
+  background: var(--cobalt);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.nq-cursor-line-h {
+  top: 50%;
+  left: -22%;
+  right: -22%;
+  height: 1px;
+}
+.nq-cursor-line-v {
+  left: 50%;
+  top: -22%;
+  bottom: -22%;
+  width: 1px;
+}
+.nq-cursor-probe {
+  border-color: var(--cobalt);
+}
+.nq-cursor-probe .nq-cursor-line {
+  opacity: 0.8;
+}
+
+/* footer aurora: slow breathing so the bloom feels alive, never flashy */
+.footer-aurora {
+  animation: aurora-breathe 9s ease-in-out infinite;
+}
+@keyframes aurora-breathe {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scaleX(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1.06);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
