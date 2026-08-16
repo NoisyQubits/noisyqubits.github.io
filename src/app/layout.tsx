@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Figtree, Source_Serif_4 } from "next/font/google";
+import SmoothScroll from "@/components/SmoothScroll";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
 const figtree = Figtree({
@@ -19,9 +21,9 @@ const sourceSerif = Source_Serif_4({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://noisyqubits.github.io"),
-  title: "NoisyQubits - From noisy ideas to useful software",
+  title: "NoisyQubits — A Beautiful Kind of Noise",
   description:
-    "A student-led open-source collective building tools, projects, and ideas in emerging technologies.",
+    "An open-source collective cultivating curious questions into useful software—slowly, openly, and with care.",
   keywords: [
     "open source",
     "student collective",
@@ -32,7 +34,7 @@ export const metadata: Metadata = {
   authors: [{ name: "NoisyQubits" }],
   openGraph: {
     title: "NoisyQubits",
-    description: "From noisy ideas to useful software.",
+    description: "Curiosity, carefully cultivated. Software, openly shared.",
     type: "website",
     url: "/",
     siteName: "NoisyQubits",
@@ -40,7 +42,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "NoisyQubits",
-    description: "From noisy ideas to useful software.",
+    description: "Curiosity, carefully cultivated. Software, openly shared.",
   },
 };
 
@@ -52,7 +54,8 @@ export default function RootLayout({
       lang="en"
       className={`${figtree.variable} ${sourceSerif.variable}`}
     >
-      <body className="min-h-screen bg-paper font-sans text-ink antialiased">
+      <body>
+        <SmoothScroll />
         {children}
       </body>
     </html>
